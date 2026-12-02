@@ -210,13 +210,19 @@ if (navToggle && mainNav) {
   });
 }
 
+const heroEl = document.querySelector('.hero');
+
 if (siteHeader) {
   const updateHeader = () => {
-    siteHeader.classList.toggle('is-scrolled', window.scrollY > 24);
+    const threshold = heroEl
+      ? heroEl.offsetHeight - siteHeader.offsetHeight
+      : 24;
+    siteHeader.classList.toggle('is-scrolled', window.scrollY > threshold);
   };
 
   updateHeader();
   window.addEventListener('scroll', updateHeader, { passive: true });
+  window.addEventListener('resize', updateHeader);
 }
 
 const revealItems = Array.from(document.querySelectorAll('[data-reveal]'));
@@ -237,29 +243,6 @@ if ('IntersectionObserver' in window && revealItems.length) {
   revealItems.forEach((item) => revealObserver.observe(item));
 } else {
   revealItems.forEach((item) => item.classList.add('is-in'));
-}
-
-const sayhi = document.querySelector('.sayhi');
-const restTriggers = Array.from(document.querySelectorAll('#services, #contact, .site-footer'));
-
-if (sayhi && restTriggers.length && 'IntersectionObserver' in window) {
-  const resting = new Set();
-  const restObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          resting.add(entry.target);
-        } else {
-          resting.delete(entry.target);
-        }
-      });
-
-      sayhi.classList.toggle('is-rest', resting.size > 0);
-    },
-    { threshold: 0, rootMargin: '0px 0px -12% 0px' }
-  );
-
-  restTriggers.forEach((element) => restObserver.observe(element));
 }
 
 const serviceShowcase = document.querySelector('[data-service-showcase]');
@@ -716,18 +699,6 @@ document.querySelectorAll('[data-work-carousel]').forEach((workCarousel) => {
     start();
   }
 });
-
-const clientsToggle = document.querySelector('[data-clients-toggle]');
-
-if (clientsToggle) {
-  const clients = clientsToggle.closest('.clients');
-  clientsToggle.hidden = false;
-
-  clientsToggle.addEventListener('click', () => {
-    const paused = clients.classList.toggle('is-paused');
-    clientsToggle.textContent = paused ? 'Resume logo slideshow' : 'Pause logo slideshow';
-  });
-}
 
 const headerAnimation = document.querySelector('[data-header-animation]');
 
