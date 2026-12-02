@@ -6,7 +6,7 @@ if (heroReel) {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const hoverMedia = window.matchMedia('(hover: hover)');
 
-  const IMAGE_HOLD = 300;
+  const IMAGE_HOLD = 600;
   const VIDEO_HOLD = 1200;
   const VIDEO_RATE = 0.35;
 
@@ -14,6 +14,25 @@ if (heroReel) {
   let timer = null;
   let running = false;
   let inView = true;
+  let prepared = false;
+  let readyFrames = [];
+
+  // Decode the complete reel before starting, avoiding late-loading blank cuts.
+  const prepareFrame = async (frame, frameIndex) => {
+    const img = frame.querySelector('img');
+    if (!img) return frameIndex;
+    img.loading = 'eager';
+    try {
+      if (typeof img.decode === 'function') await img.decode();
+      else if (!img.complete) await new Promise((resolve, reject) => {
+        img.addEventListener('load', resolve, { once: true });
+        img.addEventListener('error', reject, { once: true });
+      });
+      return img.naturalWidth > 0 ? frameIndex : null;
+    } catch (error) {
+      return null;
+    }
+  };
 
   const kindOf = (frame) => frame.dataset.kind || (frame.querySelector('video') ? 'video' : 'image');
   const videoOf = (frame) => frame.querySelector('video');
@@ -74,13 +93,15 @@ if (heroReel) {
     const frame = frames[index];
     if (!frame) return;
     timer = setTimeout(() => {
-      show((index + 1) % frames.length);
+      const position = readyFrames.indexOf(index);
+      show(readyFrames[(position + 1) % readyFrames.length]);
       schedule();
     }, holdOf(frame));
   };
 
   const start = () => {
-    if (running || !frames.length) return;
+    if (running || !prepared || readyFrames.length < 2) return;
+    if (!readyFrames.includes(index)) show(readyFrames[0]);
     running = true;
     playFrame(index);
     schedule();
@@ -111,10 +132,10 @@ if (heroReel) {
       return;
     }
 
-    if (frames.length === 1) {
+    if (!prepared) return;
+    if (readyFrames.length === 1) {
       stop();
-      frames[0].classList.add('is-active');
-      playFrame(0);
+      show(readyFrames[0]);
       return;
     }
 
@@ -144,6 +165,11 @@ if (heroReel) {
   frames.forEach((frame, frameIndex) => frame.classList.toggle('is-active', frameIndex === 0));
   index = 0;
   playFrame(0);
+  Promise.all(frames.map(prepareFrame)).then((results) => {
+    readyFrames = results.filter((result) => result !== null);
+    prepared = true;
+    sync();
+  });
   sync();
 
   document.addEventListener('visibilitychange', sync);
