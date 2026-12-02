@@ -401,7 +401,7 @@ body.menu-open .nav-toggle span:last-child {
   inset: 0;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.09s linear;
+  transition: none; /* Avoid darkening during the rapid hero cuts. */
 }
 
 .hero-frame.is-active {
@@ -414,8 +414,10 @@ body.menu-open .nav-toggle span:last-child {
   height: 100%;
   object-fit: cover;
   object-position: center 38%;
-  transform: translateZ(0);
-  backface-visibility: hidden;
+  transform: none;
+  filter: none;
+  opacity: 1;
+  mix-blend-mode: normal;
 }
 
 /* Top meta */
@@ -2456,4 +2458,15 @@ section[id] {
   100% {
     transform: scale(1.2) translate3d(-1.6%, -1.2%, 0);
   }
+}
+
+/* Keep the homepage hero free of full-frame overlays. */
+.home-page .hero-stage::before,
+.home-page .hero-stage::after,
+.home-page .hero-reel::before,
+.home-page .hero-reel::after,
+.home-page .hero-frame::before,
+.home-page .hero-frame::after {
+  content: none;
+  display: none;
 }
