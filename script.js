@@ -193,6 +193,104 @@ if (heroReel) {
   }
 }
 
+const heroLens = document.querySelector('[data-hero-lens]');
+
+if (heroLens) {
+  const lensMedia = heroLens.querySelector('[data-hero-lens-media]');
+  const heroSection = heroLens.closest('.hero');
+  const reel = heroSection ? heroSection.querySelector('[data-hero-reel]') : null;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+  if (lensMedia && heroSection && reel && finePointer.matches && !reducedMotion.matches) {
+    const ZOOM = 1.6;
+    const EASE = 0.2;
+    let targetX = 0;
+    let targetY = 0;
+    let x = 0;
+    let y = 0;
+    let raf = 0;
+    let active = false;
+    let heroW = 0;
+    let heroH = 0;
+    let halfW = 0;
+    let halfH = 0;
+
+    const syncImage = () => {
+      const frame = reel.querySelector('[data-hero-frame].is-active');
+      const img = frame ? frame.querySelector('img') : null;
+      const src = img ? img.currentSrc || img.src : '';
+      if (src) lensMedia.style.backgroundImage = `url("${src}")`;
+    };
+
+    const paint = () => {
+      raf = 0;
+      x += (targetX - x) * EASE;
+      y += (targetY - y) * EASE;
+
+      if (Math.abs(targetX - x) < 0.15) x = targetX;
+      if (Math.abs(targetY - y) < 0.15) y = targetY;
+
+      heroLens.style.transform = `translate3d(${x - halfW}px, ${y - halfH}px, 0)`;
+      lensMedia.style.width = `${heroW}px`;
+      lensMedia.style.height = `${heroH}px`;
+      lensMedia.style.left = `${halfW - x}px`;
+      lensMedia.style.top = `${halfH - y}px`;
+      lensMedia.style.transformOrigin = `${x}px ${y}px`;
+      lensMedia.style.transform = `scale(${ZOOM})`;
+
+      if (x !== targetX || y !== targetY) raf = requestAnimationFrame(paint);
+    };
+
+    const measure = () => {
+      heroW = heroSection.offsetWidth;
+      heroH = heroSection.offsetHeight;
+      halfW = heroLens.offsetWidth / 2;
+      halfH = heroLens.offsetHeight / 2;
+      syncImage();
+    };
+
+    const onMove = event => {
+      const rect = heroSection.getBoundingClientRect();
+      targetX = event.clientX - rect.left;
+      targetY = event.clientY - rect.top;
+
+      if (!active) {
+        active = true;
+        x = targetX;
+        y = targetY;
+        heroLens.classList.add('is-visible');
+        syncImage();
+      }
+
+      if (!raf) raf = requestAnimationFrame(paint);
+    };
+
+    const onLeave = () => {
+      active = false;
+      heroLens.classList.remove('is-visible');
+    };
+
+    // Keep the lens showing whichever frame is currently on screen.
+    const frameObserver = new MutationObserver(syncImage);
+    reel.querySelectorAll('[data-hero-frame]').forEach(frame => {
+      frameObserver.observe(frame, { attributes: true, attributeFilter: ['class'] });
+    });
+
+    // A slow blink so the lens reads as an eye rather than a plain magnifier.
+    window.setInterval(() => {
+      if (!active || document.hidden) return;
+      heroLens.classList.add('is-blinking');
+      window.setTimeout(() => heroLens.classList.remove('is-blinking'), 150);
+    }, 5200);
+
+    heroSection.addEventListener('pointermove', onMove, { passive: true });
+    heroSection.addEventListener('pointerleave', onLeave);
+    window.addEventListener('resize', measure);
+    measure();
+  }
+}
+
 const navToggle = document.querySelector('.nav-toggle');
 const mainNav = document.querySelector('.main-nav');
 const siteHeader = document.querySelector('.site-header');
@@ -752,4 +850,50 @@ if (headerAnimation) {
 
   reducedMotion.addEventListener('change', syncHeaderAnimation);
   syncHeaderAnimation();
+}
+
+const workIndexGrid = document.querySelector('[data-work-index-grid]');
+
+if (workIndexGrid) {
+  const cards = Array.from(workIndexGrid.querySelectorAll('.work-index-card'));
+  const filterButtons = Array.from(document.querySelectorAll('[data-work-filter]'));
+  const countLabel = document.querySelector('[data-work-count]');
+  const emptyMessage = document.querySelector('[data-work-empty]');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  const applyFilter = filter => {
+    let shown = 0;
+
+    cards.forEach(card => {
+      const matches = filter === 'all' || card.dataset.category === filter;
+      card.hidden = !matches;
+
+      if (!matches) return;
+      shown += 1;
+
+      if (!reducedMotion.matches && card.animate) {
+        card.animate(
+          [
+            { opacity: 0, transform: 'translateY(14px)' },
+            { opacity: 1, transform: 'none' },
+          ],
+          { duration: 420, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+        );
+      }
+    });
+
+    if (countLabel) countLabel.textContent = `${shown} project${shown === 1 ? '' : 's'}`;
+    if (emptyMessage) emptyMessage.hidden = shown !== 0;
+  };
+
+  filterButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      filterButtons.forEach(other => {
+        const isActive = other === button;
+        other.classList.toggle('is-active', isActive);
+        other.setAttribute('aria-pressed', String(isActive));
+      });
+      applyFilter(button.dataset.workFilter);
+    });
+  });
 }

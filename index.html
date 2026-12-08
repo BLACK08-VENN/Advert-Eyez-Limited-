@@ -4,15 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#7a2e00" />
-    <title>Advert Eyez | Independent Advertising Studio</title>
+    <title>Advert Eyez | Independent Advertising Company</title>
     <meta
       name="description"
-      content="Advert Eyez is an independent advertising studio building brand systems across position, perception and presence — in Africa, the GCC and beyond."
+      content="Advert Eyez is an independent advertising company building brand systems across position, perception and presence — in Africa, the GCC and beyond."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&display=swap"
       rel="stylesheet"
     />
     <link rel="preload" as="image" href="assets/hero-pexels-26292001.jpg" fetchpriority="high" />
@@ -54,8 +54,9 @@
         </a>
 
         <nav class="main-nav" id="mainnav" aria-label="Main navigation">
-          <a href="#studio">Studio</a>
+          <a href="#studio">About</a>
           <a href="#services">Services</a>
+          <a href="work/index.html">Work</a>
         </nav>
 
         <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mainnav">
@@ -88,32 +89,42 @@
               <img src="assets/hero-pin-addd6b.jpg" alt="" loading="lazy" decoding="async" />
             </figure>
             <figure class="hero-frame" data-hero-frame data-kind="image">
-              <img src="assets/hero-camera-lens-8k.webp" alt="" width="4285" height="7680" loading="lazy" decoding="async" />
+              <picture>
+                <source media="(min-width: 3200px), (min-width: 1600px) and (min-resolution: 2dppx)" srcset="assets/hero-camera-lens-8k.webp" type="image/webp" />
+                <img src="assets/hero-camera-lens.webp" alt="" width="736" height="1319" loading="lazy" decoding="async" />
+              </picture>
             </figure>
             <figure class="hero-frame" data-hero-frame data-kind="image">
-              <img src="assets/hero-colorful-eye-8k.webp" alt="" width="4320" height="7680" loading="lazy" decoding="async" />
+              <picture>
+                <source media="(min-width: 3200px), (min-width: 1600px) and (min-resolution: 2dppx)" srcset="assets/hero-colorful-eye-8k.webp" type="image/webp" />
+                <img src="assets/hero-colorful-eye.webp" alt="" width="720" height="1280" loading="lazy" decoding="async" />
+              </picture>
             </figure>
           </div>
+          <span class="hero-grain" aria-hidden="true"></span>
         </div>
 
-        <div class="frame hero-top mono">
-          <p>Independent advertising studio</p>
-          <p class="hero-top-right">OOH · Digital · Activations<br />Africa &amp; GCC</p>
+        <div class="hero-lens" data-hero-lens aria-hidden="true">
+          <span class="hero-lens-media" data-hero-lens-media></span>
         </div>
 
         <div class="frame hero-body">
           <div class="hero-tagline">
             <h1 class="hero-title" id="hero-title">
-              <span class="hero-line"><span class="hero-word" style="--i: 0">Where</span> <span class="hero-word" style="--i: 1">the</span> <span class="hero-word" style="--i: 2">Ad</span></span><br />
-              <span class="hero-line"><span class="hero-word" style="--i: 3">meets</span> <span class="hero-word" style="--i: 4">the</span> <span class="hero-word" style="--i: 5">Eyez</span></span>
+              Where the Ad<br />meets the Eyez
             </h1>
           </div>
+        </div>
+
+        <div class="frame hero-foot mono">
+          <span>Scroll to explore</span>
+          <span class="hero-count" data-hero-count>01 / 08</span>
         </div>
       </section>
 
       <section class="studio section" id="studio" aria-labelledby="studio-title">
         <div class="frame">
-          <p class="lab" data-reveal>Studio position</p>
+          <p class="lab" data-reveal>About us</p>
 
           <h2 class="display-l studio-title" id="studio-title" data-reveal>
             Position first. Then the form that carries it.
@@ -142,7 +153,7 @@
           </div>
           <p class="services-lead" data-reveal>
             Billboards, design, activations, production and the spaces in between — one team across eleven disciplines.
-            <a class="textlink" href="#contact">Start a project <span aria-hidden="true">→</span></a>
+            <a class="textlink" href="#contact">Start a campaign <span aria-hidden="true">→</span></a>
           </p>
         </div>
 
@@ -170,7 +181,7 @@
                 </div>
               </a>
 
-              <a class="work-slide" href="work/videos-and-animations.html">
+              <a class="work-slide" href="work/tvc-and-animations.html">
                 <img class="work-slide-media portfolio-tile-photo" src="assets/work/videos-and-animations-reference.webp" alt="" loading="lazy" decoding="async" />
                 <div class="work-slide-caption">
                   <h3 class="work-slide-title">Videos &amp; Animations</h3>
@@ -268,7 +279,7 @@
           </div>
 
           <div class="contact-mail-row" data-reveal>
-            <span class="mono">Start a project</span>
+            <span class="mono">Start a campaign</span>
             <a class="contact-mail" href="mailto:info@adverteyez.com">
               info@adverteyez.com<span class="contact-mail-arrow" aria-hidden="true">↗</span>
             </a>
@@ -328,7 +339,7 @@
       <div class="frame footer-meta">
         <div class="footer-col footer-signal">
           <a class="logotype logotype--footer" href="#top" aria-label="Advert Eyez — home"><img src="assets/ae-logo.webp" alt="" width="512" height="432" decoding="async" /></a>
-          <p>An independent advertising studio building brands that are seen, understood and remembered.</p>
+          <p>An independent advertising company building brands that are seen, understood and remembered.</p>
           <a class="footer-mail" href="mailto:info@adverteyez.com">info@adverteyez.com</a>
         </div>
 
@@ -338,15 +349,15 @@
         </div>
 
         <div class="footer-col">
-          <p class="footer-title mono">Studio</p>
-          <a href="#studio">Studio</a>
+          <p class="footer-title mono">Company</p>
+          <a href="#studio">About us</a>
         </div>
 
         <div class="footer-col">
           <p class="footer-title mono">Contact</p>
           <a href="tel:+254722343279">+254 722 343279</a>
           <a href="tel:+254734855593">+254 734 855593</a>
-          <a href="#contact">Start a project</a>
+          <a href="#contact">Start a campaign</a>
         </div>
 
         <div class="footer-col">
@@ -356,7 +367,7 @@
       </div>
 
       <div class="frame footer-base mono">
-        <span>© <span id="year"></span> Advert Eyez</span>
+        <span>© <span id="2011"></span> Advert Eyez</span>
         <span>Independent — Africa &amp; GCC</span>
       </div>
     </footer>
