@@ -897,3 +897,46 @@ if (workIndexGrid) {
     });
   });
 }
+
+// Shared-element page transition: the clicked work image morphs into the
+// destination page's lead image when the browser supports view transitions.
+const vtStorageKey = 'ae-view-transition-media';
+
+if ('startViewTransition' in document) {
+  const vtLinks = document.querySelectorAll('a.work-index-card, a.work-slide');
+  let namedMedia = null;
+
+  vtLinks.forEach(link => {
+    link.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+      }
+
+      const media = link.querySelector('img');
+      const href = link.getAttribute('href');
+      if (!media || !href) return;
+
+      if (namedMedia) namedMedia.style.viewTransitionName = '';
+      namedMedia = media;
+      media.style.viewTransitionName = 'work-media';
+
+      try {
+        sessionStorage.setItem(
+          vtStorageKey,
+          JSON.stringify({ name: 'work-media', path: new URL(href, location.href).pathname })
+        );
+      } catch (error) {}
+    });
+  });
+
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(vtStorageKey) || 'null');
+    if (stored) {
+      if (stored.path === location.pathname) {
+        const target = document.querySelector('.portfolio-hero-photo, .service-gallery img');
+        if (target) target.style.viewTransitionName = stored.name;
+      }
+      sessionStorage.removeItem(vtStorageKey);
+    }
+  } catch (error) {}
+}
