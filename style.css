@@ -497,6 +497,12 @@ body.menu-open .nav-toggle span:last-child {
   }
 }
 
+@media (min-width: 861px) {
+  .hero {
+    min-height: 74svh;
+  }
+}
+
 @media (max-width: 860px) {
   .hero {
     padding-top: clamp(184px, 22vh, 200px);
@@ -591,7 +597,6 @@ body.menu-open .nav-toggle span:last-child {
   height: 100%;
   min-height: 0;
   object-fit: contain;
-  filter: grayscale(1) contrast(1.55);
   opacity: 1;
   mix-blend-mode: multiply;
 }
@@ -743,6 +748,37 @@ body.menu-open .nav-toggle span:last-child {
 
 .work-slide:not(.is-active-slide) .work-slide-media {
   animation-play-state: paused;
+}
+
+/* Press feedback when a service card is clicked. */
+.work-slide::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgb(255 246 236 / 38%), rgb(255 246 236 / 0%) 65%);
+  opacity: 0;
+}
+
+.work-slide.is-pressed::after {
+  animation: service-press-flash 0.24s var(--ease) forwards;
+}
+
+.work-slide.is-pressed .work-slide-title {
+  animation: service-press-title 0.24s var(--ease);
+}
+
+@keyframes service-press-flash {
+  0% { opacity: 0; }
+  45% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes service-press-title {
+  0% { transform: scale(1); }
+  55% { transform: scale(0.92); }
+  100% { transform: scale(1); }
 }
 
 .work-slide-caption {

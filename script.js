@@ -851,3 +851,24 @@ if ('startViewTransition' in document) {
     }
   } catch (error) {}
 }
+
+// Brief press animation on service cards, then navigate.
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+document.querySelectorAll('a.work-slide').forEach(link => {
+  link.addEventListener('click', event => {
+    if (reducedMotion.matches || event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
+
+    const href = link.getAttribute('href');
+    if (!href || link.classList.contains('is-pressed')) return;
+
+    event.preventDefault();
+    link.classList.add('is-pressed');
+    window.setTimeout(() => {
+      window.location.href = href;
+    }, 240);
+  });
+});
