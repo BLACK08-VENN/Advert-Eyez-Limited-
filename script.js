@@ -4,7 +4,7 @@ if (heroReel) {
   const frames = Array.from(heroReel.querySelectorAll('[data-hero-frame]'));
   const hero = document.querySelector('.hero');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const hoverMedia = window.matchMedia('(hover: hover)');
+  const heroCount = document.querySelector('[data-hero-count]');
 
   const IMAGE_HOLD = 600;
   const VIDEO_HOLD = 1200;
@@ -65,6 +65,13 @@ if (heroReel) {
     });
   };
 
+  const updateCount = () => {
+    if (!heroCount) return;
+    const total = readyFrames.length || frames.length;
+    const position = readyFrames.length ? readyFrames.indexOf(index) : index;
+    heroCount.textContent = `${String(Math.max(position, 0) + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+  };
+
   const show = (nextIndex) => {
     const current = frames[index];
     const next = frames[nextIndex];
@@ -77,6 +84,7 @@ if (heroReel) {
 
     next.classList.add('is-active');
     index = nextIndex;
+    updateCount();
 
     const video = videoOf(next);
     if (video) {
@@ -168,6 +176,7 @@ if (heroReel) {
   Promise.all(frames.map(prepareFrame)).then((results) => {
     readyFrames = results.filter((result) => result !== null);
     prepared = true;
+    updateCount();
     sync();
   });
   sync();
@@ -190,104 +199,6 @@ if (heroReel) {
     );
 
     heroObserver.observe(hero);
-  }
-}
-
-const heroLens = document.querySelector('[data-hero-lens]');
-
-if (heroLens) {
-  const lensMedia = heroLens.querySelector('[data-hero-lens-media]');
-  const heroSection = heroLens.closest('.hero');
-  const reel = heroSection ? heroSection.querySelector('[data-hero-reel]') : null;
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-
-  if (lensMedia && heroSection && reel && finePointer.matches && !reducedMotion.matches) {
-    const ZOOM = 1.6;
-    const EASE = 0.2;
-    let targetX = 0;
-    let targetY = 0;
-    let x = 0;
-    let y = 0;
-    let raf = 0;
-    let active = false;
-    let heroW = 0;
-    let heroH = 0;
-    let halfW = 0;
-    let halfH = 0;
-
-    const syncImage = () => {
-      const frame = reel.querySelector('[data-hero-frame].is-active');
-      const img = frame ? frame.querySelector('img') : null;
-      const src = img ? img.currentSrc || img.src : '';
-      if (src) lensMedia.style.backgroundImage = `url("${src}")`;
-    };
-
-    const paint = () => {
-      raf = 0;
-      x += (targetX - x) * EASE;
-      y += (targetY - y) * EASE;
-
-      if (Math.abs(targetX - x) < 0.15) x = targetX;
-      if (Math.abs(targetY - y) < 0.15) y = targetY;
-
-      heroLens.style.transform = `translate3d(${x - halfW}px, ${y - halfH}px, 0)`;
-      lensMedia.style.width = `${heroW}px`;
-      lensMedia.style.height = `${heroH}px`;
-      lensMedia.style.left = `${halfW - x}px`;
-      lensMedia.style.top = `${halfH - y}px`;
-      lensMedia.style.transformOrigin = `${x}px ${y}px`;
-      lensMedia.style.transform = `scale(${ZOOM})`;
-
-      if (x !== targetX || y !== targetY) raf = requestAnimationFrame(paint);
-    };
-
-    const measure = () => {
-      heroW = heroSection.offsetWidth;
-      heroH = heroSection.offsetHeight;
-      halfW = heroLens.offsetWidth / 2;
-      halfH = heroLens.offsetHeight / 2;
-      syncImage();
-    };
-
-    const onMove = event => {
-      const rect = heroSection.getBoundingClientRect();
-      targetX = event.clientX - rect.left;
-      targetY = event.clientY - rect.top;
-
-      if (!active) {
-        active = true;
-        x = targetX;
-        y = targetY;
-        heroLens.classList.add('is-visible');
-        syncImage();
-      }
-
-      if (!raf) raf = requestAnimationFrame(paint);
-    };
-
-    const onLeave = () => {
-      active = false;
-      heroLens.classList.remove('is-visible');
-    };
-
-    // Keep the lens showing whichever frame is currently on screen.
-    const frameObserver = new MutationObserver(syncImage);
-    reel.querySelectorAll('[data-hero-frame]').forEach(frame => {
-      frameObserver.observe(frame, { attributes: true, attributeFilter: ['class'] });
-    });
-
-    // A slow blink so the lens reads as an eye rather than a plain magnifier.
-    window.setInterval(() => {
-      if (!active || document.hidden) return;
-      heroLens.classList.add('is-blinking');
-      window.setTimeout(() => heroLens.classList.remove('is-blinking'), 150);
-    }, 5200);
-
-    heroSection.addEventListener('pointermove', onMove, { passive: true });
-    heroSection.addEventListener('pointerleave', onLeave);
-    window.addEventListener('resize', measure);
-    measure();
   }
 }
 
