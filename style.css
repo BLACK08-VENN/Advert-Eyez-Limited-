@@ -787,56 +787,6 @@ body.menu-open .nav-toggle span:last-child {
 }
 
 /* --------------------------------------------------------------------------
-   Gallery-to-detail zoom transition
-   -------------------------------------------------------------------------- */
-
-.zoom-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 998;
-  pointer-events: none;
-}
-
-.zoom-backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgb(12 10 16 / 0%);
-  transition: background 0.4s ease;
-}
-
-.zoom-layer.is-zoomed .zoom-backdrop {
-  background: rgb(12 10 16 / 88%);
-}
-
-.zoom-media {
-  position: fixed;
-  object-fit: cover;
-  transform-origin: center;
-  transition: transform 0.62s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.32s ease;
-  will-change: transform, opacity;
-}
-
-.zoom-title {
-  position: fixed;
-  left: 0;
-  right: 0;
-  text-align: center;
-  font-size: clamp(24px, 3vw, 48px);
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  line-height: 1;
-  color: var(--white);
-  opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.4s ease 0.12s, transform 0.5s var(--ease) 0.12s;
-}
-
-.zoom-layer.is-zoomed .zoom-title {
-  opacity: 1;
-  transform: none;
-}
-
-/* --------------------------------------------------------------------------
    Split-screen image viewer
    -------------------------------------------------------------------------- */
 
@@ -3077,20 +3027,9 @@ section[id] {
   }
 }
 
-/* A clicked work image morphs into the image on the destination page. */
-::view-transition-group(work-media),
-::view-transition-old(work-media),
-::view-transition-new(work-media) {
-  animation-duration: 0.55s;
-  animation-timing-function: var(--ease);
-}
-
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root),
-  ::view-transition-new(root),
-  ::view-transition-group(work-media),
-  ::view-transition-old(work-media),
-  ::view-transition-new(work-media) {
+  ::view-transition-new(root) {
     animation: none;
   }
 }
