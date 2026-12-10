@@ -814,7 +814,7 @@ if (workIndexGrid) {
 const vtStorageKey = 'ae-view-transition-media';
 
 if ('startViewTransition' in document) {
-  const vtLinks = document.querySelectorAll('a.work-index-card, a.work-slide');
+  const vtLinks = document.querySelectorAll('a.work-index-card');
   let namedMedia = null;
 
   vtLinks.forEach(link => {
@@ -852,23 +852,470 @@ if ('startViewTransition' in document) {
   } catch (error) {}
 }
 
-// Brief press animation on service cards, then navigate.
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+// Gallery-to-detail zoom transition: the clicked card image flies into a
+// centred detail view, then continues into the destination page's hero image.
+const zoomKey = 'ae-zoom-transition';
+const zoomMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const ZOOM_OUT_MS = 620;
+const ZOOM_IN_MS = 680;
 
-document.querySelectorAll('a.work-slide').forEach(link => {
-  link.addEventListener('click', event => {
-    if (reducedMotion.matches || event.defaultPrevented || event.button !== 0 ||
-        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-      return;
+const rectOf = element => {
+  const rect = element.getBoundingClientRect();
+  return { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
+};
+
+const detailRectOf = from => {
+  const maxW = Math.min(window.innerWidth * 0.78, 1100);
+  const maxH = window.innerHeight * 0.68;
+  const ratio = from.width / from.height || 1.4;
+  let width = maxW;
+  let height = width / ratio;
+  if (height > maxH) {
+    height = maxH;
+    width = height * ratio;
+  }
+  return {
+    left: (window.innerWidth - width) / 2,
+    top: (window.innerHeight - height) / 2,
+    width,
+    height
+  };
+};
+
+const makeZoomLayer = (rect, src, title) => {
+  const layer = document.createElement('div');
+  layer.className = 'zoom-layer';
+  layer.setAttribute('aria-hidden', 'true');
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'zoom-backdrop';
+  layer.appendChild(backdrop);
+
+  const media = document.createElement('img');
+  media.className = 'zoom-media';
+  media.src = src;
+  media.alt = '';
+  media.style.left = `${rect.left}px`;
+  media.style.top = `${rect.top}px`;
+  media.style.width = `${rect.width}px`;
+  media.style.height = `${rect.height}px`;
+  layer.appendChild(media);
+
+  let caption = null;
+  if (title) {
+    caption = document.createElement('div');
+    caption.className = 'zoom-title';
+    caption.textContent = title;
+    caption.style.top = `${rect.top + rect.height + 18}px`;
+    layer.appendChild(caption);
+  }
+
+  document.body.appendChild(layer);
+  return { layer, media, caption };
+};
+
+// Departure: intercept gallery cards and zoom them into a detail view.
+document.addEventListener('click', event => {
+  if (zoomMotion.matches || event.defaultPrevented || event.button !== 0 ||
+      event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+    return;
+  }
+
+  const link = event.target.closest('a.work-index-card');
+  if (!link || link.dataset.zooming) return;
+
+  const img = link.querySelector('img');
+  const href = link.getAttribute('href');
+  if (!img || !href) return;
+
+  const url = new URL(href, location.href);
+  if (url.origin !== location.origin) return;
+
+  event.preventDefault();
+  link.dataset.zooming = 'true';
+  link.classList.add('is-pressed');
+
+  const from = rectOf(img);
+  const to = detailRectOf(from);
+  const titleEl = link.querySelector('.work-slide-title, .work-index-title, h2, h3');
+  const title = titleEl ? titleEl.textContent.trim() : '';
+  const src = img.currentSrc || img.src;
+
+  try {
+    sessionStorage.setItem(zoomKey, JSON.stringify({ path: url.pathname, rect: to, src, time: Date.now() }));
+  } catch (error) {}
+
+  const { layer, media } = makeZoomLayer(from, src, title);
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      layer.classList.add('is-zoomed');
+      const scale = to.width / from.width;
+      const dx = (to.left + to.width / 2) - (from.left + from.width / 2);
+      const dy = (to.top + to.height / 2) - (from.top + from.height / 2);
+      media.style.transform = `translate(${dx}px, ${dy}px) scale(${scale})`;
+    });
+  });
+
+  window.setTimeout(() => {
+    window.location.href = href;
+  }, ZOOM_OUT_MS);
+});
+
+// Arrival: when the page loads, the detail view settles into the hero image.
+if (!zoomMotion.matches) {
+  let stored = null;
+  try {
+    stored = JSON.parse(sessionStorage.getItem(zoomKey) || 'null');
+    sessionStorage.removeItem(zoomKey);
+  } catch (error) {}
+
+  if (stored && Date.now() - stored.time < 6000 && stored.path === location.pathname) {
+    const target = document.querySelector('.portfolio-hero-photo, .service-gallery img, .work-index-hero img');
+    if (target && target.complete) {
+      const targetRect = rectOf(target);
+      target.style.visibility = 'hidden';
+
+      const { layer, media } = makeZoomLayer(stored.rect, stored.src, '');
+      layer.classList.add('is-zoomed');
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          layer.classList.remove('is-zoomed');
+          const scale = targetRect.width / stored.rect.width;
+          const dx = (targetRect.left + targetRect.width / 2) - (stored.rect.left + stored.rect.width / 2);
+          const dy = (targetRect.top + targetRect.height / 2) - (stored.rect.top + stored.rect.height / 2);
+          media.style.transform = `translate(${dx}px, ${dy}px) scale(${scale})`;
+          media.style.opacity = '0';
+        });
+      });
+
+      window.setTimeout(() => {
+        layer.remove();
+        target.style.visibility = '';
+      }, ZOOM_IN_MS);
+    }
+  }
+}
+
+// Split-screen transition: the clicked service tile flies into the left panel
+// while the name, title and year slide in, then the portfolio page loads.
+const splitTriggers = document.querySelectorAll('a.work-slide');
+
+if (splitTriggers.length) {
+  const splitMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const SPLIT_MS = 620;
+  const SPLIT_HOLD_MS = 420;
+  let splitViewer = null;
+  let splitImage = null;
+  let splitSource = null;
+  let splitOpen = false;
+  let splitClosing = false;
+  let splitNavigating = false;
+  let splitTimer = 0;
+
+  const panelRect = () => {
+    const panel = splitViewer.querySelector('.split-left').getBoundingClientRect();
+    const pad = Math.min(panel.width, panel.height) * 0.06;
+    return {
+      left: panel.left + pad,
+      top: panel.top + pad,
+      width: panel.width - pad * 2,
+      height: panel.height - pad * 2
+    };
+  };
+
+  const ensureSplitViewer = () => {
+    if (splitViewer) return;
+
+    splitViewer = document.createElement('div');
+    splitViewer.className = 'split-screen-container';
+    splitViewer.setAttribute('aria-hidden', 'true');
+    splitViewer.innerHTML = `
+      <div class="split-left"></div>
+      <div class="split-right">
+        <h1 class="split-name"><span class="copy-wrap">Advert Eyez</span></h1>
+        <div class="split-square" aria-hidden="true"></div>
+        <div class="split-card">
+          <h2 class="split-card-title"><span class="copy-wrap"></span></h2>
+        </div>
+        <h2 class="split-copyright mono"><span class="copy-wrap"></span></h2>
+      </div>`;
+    document.body.appendChild(splitViewer);
+
+    splitViewer.inert = true;
+  };
+
+  // The carousel media is Ken-Burns animated, so anchor the flight to the tile
+  // itself rather than the drifting image.
+  const sourceRectOf = link => {
+    const anchor = link.classList.contains('work-slide') ? link : link.querySelector('img');
+    return anchor ? anchor.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 };
+  };
+
+  const openSplit = link => {
+    const img = link.querySelector('img');
+    const href = link.getAttribute('href');
+    if (!img || !href || splitOpen || splitClosing) return;
+
+    splitSource = link;
+    splitOpen = true;
+    ensureSplitViewer();
+
+    const titleEl = link.querySelector('.work-slide-title, .work-index-title');
+    const title = (titleEl ? titleEl.textContent : img.alt || '').trim() || 'Advert Eyez';
+
+    splitViewer.querySelector('.split-card-title .copy-wrap').textContent = title;
+    splitViewer.querySelector('.split-copyright .copy-wrap').textContent = String(new Date().getFullYear());
+
+    const from = sourceRectOf(link);
+
+    if (splitImage) splitImage.remove();
+    splitImage = document.createElement('img');
+    splitImage.className = 'split-zoom-image';
+    splitImage.src = img.currentSrc || img.src;
+    splitImage.alt = '';
+    splitImage.style.left = `${from.left}px`;
+    splitImage.style.top = `${from.top}px`;
+    splitImage.style.width = `${from.width}px`;
+    splitImage.style.height = `${from.height}px`;
+    document.body.appendChild(splitImage);
+
+    const to = panelRect();
+
+    splitViewer.classList.add('is-open');
+    splitViewer.setAttribute('aria-hidden', 'false');
+    splitViewer.inert = false;
+    document.documentElement.classList.add('is-split-open');
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        splitImage.style.left = `${to.left}px`;
+        splitImage.style.top = `${to.top}px`;
+        splitImage.style.width = `${to.width}px`;
+        splitImage.style.height = `${to.height}px`;
+      });
+    });
+
+    splitTimer = window.setTimeout(() => {
+      splitNavigating = true;
+      window.location.href = href;
+    }, splitMotion.matches ? 150 : SPLIT_MS + SPLIT_HOLD_MS);
+  };
+
+  // Escape cancels the pending navigation and flies the image back.
+  const closeSplit = () => {
+    if (!splitOpen || splitClosing) return;
+    window.clearTimeout(splitTimer);
+    splitOpen = false;
+    splitClosing = true;
+
+    const to = sourceRectOf(splitSource);
+
+    if (splitImage) {
+      splitImage.style.left = `${to.left}px`;
+      splitImage.style.top = `${to.top}px`;
+      splitImage.style.width = `${to.width}px`;
+      splitImage.style.height = `${to.height}px`;
     }
 
-    const href = link.getAttribute('href');
-    if (!href || link.classList.contains('is-pressed')) return;
+    splitViewer.classList.remove('is-open');
+    splitViewer.setAttribute('aria-hidden', 'true');
+    splitViewer.inert = true;
+    document.documentElement.classList.remove('is-split-open');
 
-    event.preventDefault();
-    link.classList.add('is-pressed');
     window.setTimeout(() => {
-      window.location.href = href;
-    }, 240);
+      if (splitImage) {
+        splitImage.remove();
+        splitImage = null;
+      }
+      splitClosing = false;
+      splitSource = null;
+    }, splitMotion.matches ? 0 : SPLIT_MS);
+  };
+
+  splitTriggers.forEach(link => {
+    link.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 ||
+          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+      }
+      event.preventDefault();
+      openSplit(link);
+    });
   });
-});
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && splitOpen) closeSplit();
+  });
+
+  // The split view already animated the hand-off; skip the browser's root
+  // crossfade so the two don't stack.
+  window.addEventListener('pageswap', event => {
+    if (splitNavigating && event.viewTransition) event.viewTransition.skipTransition();
+  });
+}
+
+// Service gallery: the clicked image expands into a detail view with a short
+// description of the work.
+const serviceGallery = document.querySelector('.service-gallery');
+
+if (serviceGallery) {
+  const galleryMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const GALLERY_MS = 620;
+  const galleryLinks = Array.from(serviceGallery.querySelectorAll('a[href]'));
+  const serviceName = (document.querySelector('#service-title')?.textContent || '').trim();
+  const serviceIntro = (document.querySelector('.service-intro p')?.textContent || '').trim();
+
+  let detail = null;
+  let detailImage = null;
+  let detailSource = null;
+  let detailOpen = false;
+  let detailClosing = false;
+
+  const fitRect = (box, ratio) => {
+    let width = box.width;
+    let height = width / ratio;
+    if (height > box.height) {
+      height = box.height;
+      width = height * ratio;
+    }
+    return {
+      left: box.left + (box.width - width) / 2,
+      top: box.top + (box.height - height) / 2,
+      width,
+      height
+    };
+  };
+
+  const targetRectOf = img => {
+    const slot = detail.querySelector('.gallery-detail-slot').getBoundingClientRect();
+    const ratio = img.naturalWidth && img.naturalHeight
+      ? img.naturalWidth / img.naturalHeight
+      : slot.width / slot.height || 1.4;
+    return fitRect(slot, ratio);
+  };
+
+  const ensureDetail = () => {
+    if (detail) return;
+
+    detail = document.createElement('div');
+    detail.className = 'gallery-detail';
+    detail.setAttribute('aria-hidden', 'true');
+    detail.innerHTML = `
+      <div class="gallery-detail-backdrop" data-gallery-close></div>
+      <div class="gallery-detail-layout">
+        <div class="gallery-detail-slot" aria-hidden="true"></div>
+        <div class="gallery-detail-content">
+          <p class="gallery-detail-index mono"></p>
+          <h2 class="gallery-detail-title"><span class="copy-wrap"></span></h2>
+          <p class="gallery-detail-meta mono"></p>
+          <p class="gallery-detail-desc"></p>
+          <button class="gallery-detail-close mono" type="button">Close <span aria-hidden="true">&times;</span></button>
+        </div>
+      </div>`;
+    document.body.appendChild(detail);
+    detail.inert = true;
+
+    detail.querySelector('[data-gallery-close]').addEventListener('click', () => closeDetail());
+    detail.querySelector('.gallery-detail-close').addEventListener('click', () => closeDetail());
+  };
+
+  const openDetail = (link, index) => {
+    const img = link.querySelector('img');
+    if (!img || detailOpen || detailClosing) return;
+
+    detailSource = link;
+    detailOpen = true;
+    detailClosing = false;
+    ensureDetail();
+
+    const title = (img.alt || 'Selected work').trim();
+    detail.querySelector('.gallery-detail-index').textContent =
+      `${String(index + 1).padStart(2, '0')} / ${String(galleryLinks.length).padStart(2, '0')}`;
+    detail.querySelector('.gallery-detail-title .copy-wrap').textContent = title;
+    detail.querySelector('.gallery-detail-meta').textContent =
+      serviceName ? `Advert Eyez \u00b7 ${serviceName}` : 'Advert Eyez';
+    detail.querySelector('.gallery-detail-desc').textContent =
+      (link.dataset.description || serviceIntro || 'Selected work from this service.').trim();
+
+    const from = img.getBoundingClientRect();
+    const to = targetRectOf(img);
+
+    if (detailImage) detailImage.remove();
+    detailImage = document.createElement('img');
+    detailImage.className = 'split-zoom-image';
+    detailImage.src = img.currentSrc || img.src;
+    detailImage.alt = '';
+    detailImage.style.left = `${from.left}px`;
+    detailImage.style.top = `${from.top}px`;
+    detailImage.style.width = `${from.width}px`;
+    detailImage.style.height = `${from.height}px`;
+    document.body.appendChild(detailImage);
+
+    detail.classList.add('is-open');
+    detail.setAttribute('aria-hidden', 'false');
+    detail.inert = false;
+    document.documentElement.classList.add('is-split-open');
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        detailImage.style.left = `${to.left}px`;
+        detailImage.style.top = `${to.top}px`;
+        detailImage.style.width = `${to.width}px`;
+        detailImage.style.height = `${to.height}px`;
+      });
+    });
+
+    window.setTimeout(() => {
+      if (detailOpen) detail.querySelector('.gallery-detail-close').focus({ preventScroll: true });
+    }, galleryMotion.matches ? 0 : GALLERY_MS);
+  };
+
+  const closeDetail = () => {
+    if (!detailOpen || detailClosing || !detailSource) return;
+    detailClosing = true;
+    detailOpen = false;
+
+    const img = detailSource.querySelector('img');
+    const to = img ? img.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 };
+
+    if (detailImage) {
+      detailImage.style.left = `${to.left}px`;
+      detailImage.style.top = `${to.top}px`;
+      detailImage.style.width = `${to.width}px`;
+      detailImage.style.height = `${to.height}px`;
+    }
+
+    detail.classList.remove('is-open');
+    detail.setAttribute('aria-hidden', 'true');
+    detail.inert = true;
+    document.documentElement.classList.remove('is-split-open');
+
+    const source = detailSource;
+    window.setTimeout(() => {
+      if (detailImage) {
+        detailImage.remove();
+        detailImage = null;
+      }
+      detailClosing = false;
+      detailSource = null;
+      source.focus({ preventScroll: true });
+    }, galleryMotion.matches ? 0 : GALLERY_MS);
+  };
+
+  galleryLinks.forEach((link, index) => {
+    link.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 ||
+          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+      }
+      event.preventDefault();
+      openDetail(link, index);
+    });
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && detailOpen) closeDetail();
+  });
+}
