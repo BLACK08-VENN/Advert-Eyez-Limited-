@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#7a2e00" />
+    <title>Contact | Advert Eyez</title>
+    <meta
+      name="description"
+      content="Talk to Advert Eyez about your next campaign. Send a brief, call, or message us on WhatsApp."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2314111a'/%3E%3Cpath d='M17 47 30.5 17h3L47 47h-6.6l-2.8-6.9H26.4L23.6 47zm11.4-12.7h7.2L32 26.2z' fill='%23f6f2ee'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <noscript>
+      <style>
+        [data-reveal] {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body class="contact-page-body">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header" id="topnav">
+      <div class="frame header-inner">
+        <a class="logotype header-brand" href="index.html" aria-label="Advert Eyez — home">
+          <img src="assets/ae-logo.webp" alt="" width="512" height="432" decoding="async" />
+          <video
+            data-header-animation="assets/ae-logo.webm"
+            muted
+            playsinline
+            loop
+            preload="none"
+            aria-hidden="true"
+            hidden
+          ></video>
+        </a>
+
+        <nav class="main-nav" id="mainnav" aria-label="Main navigation">
+          <a href="index.html#studio">About</a>
+          <a href="index.html#services">Services</a>
+          <a href="work/index.html">Work</a>
+          <a href="contact.html" aria-current="page">Contact</a>
+        </nav>
+
+        <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mainnav">
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="contact-page" aria-labelledby="contact-page-title">
+        <div class="frame">
+          <p class="lab" data-reveal>Contact</p>
+          <h1 class="display-l contact-page-title" id="contact-page-title" data-reveal>
+            Have a campaign in mind? Talk to us.
+          </h1>
+          <p class="contact-page-lead" data-reveal>
+            Tell us what you're launching. We'll come back with a plan, a team and a timeline.
+          </p>
+        </div>
+      </section>
+
+      <section class="contact-page-body" aria-label="Contact details and brief">
+        <div class="frame contact-layout">
+          <form class="contact-form" data-campaign-form>
+            <h2 class="contact-form-title">Campaign brief</h2>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="name">Name</label>
+                <input id="name" name="name" type="text" autocomplete="name" required />
+              </div>
+              <div class="field">
+                <label for="company">Company</label>
+                <input id="company" name="company" type="text" autocomplete="organization" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" autocomplete="email" required />
+              </div>
+              <div class="field">
+                <label for="phone">Phone / WhatsApp</label>
+                <input id="phone" name="phone" type="tel" autocomplete="tel" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="service">Service</label>
+                <select id="service" name="service">
+                  <option value="Not sure yet">Not sure yet</option>
+                  <option>Out of Home</option>
+                  <option>Design</option>
+                  <option>Activations</option>
+                  <option>Videos &amp; Animations</option>
+                  <option>Large Format Printing</option>
+                  <option>Branding &amp; POS</option>
+                  <option>Shop Fit-Outs</option>
+                  <option>Interior Design</option>
+                  <option>FSU Design &amp; Production</option>
+                  <option>PR &amp; Events</option>
+                  <option>Fiberglass Production</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="budget">Budget</label>
+                <select id="budget" name="budget">
+                  <option value="Not sure yet">Not sure yet</option>
+                  <option>Under KES 250K</option>
+                  <option>KES 250K – 1M</option>
+                  <option>KES 1M – 5M</option>
+                  <option>KES 5M+</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="message">The brief</label>
+              <textarea
+                id="message"
+                name="message"
+                rows="5"
+                required
+                placeholder="What are we advertising, where, and when?"
+              ></textarea>
+            </div>
+
+            <button class="contact-submit" type="submit">
+              Send the brief <span aria-hidden="true">↗</span>
+            </button>
+            <p class="contact-form-note mono" data-form-status aria-live="polite">
+              This opens your email app with the brief ready to send.
+            </p>
+          </form>
+
+          <aside class="contact-details" aria-label="Contact details">
+            <div class="contact-block">
+              <p class="mono contact-block-label">New business</p>
+              <a class="contact-email" href="mailto:info@adverteyez.com">info@adverteyez.com</a>
+              <button class="contact-copy" type="button" data-copy-email="info@adverteyez.com">Copy email</button>
+            </div>
+
+            <div class="contact-block">
+              <p class="mono contact-block-label">Talk</p>
+              <a href="tel:+254722343279">+254 722 343279</a>
+              <a href="tel:+254734855593">+254 734 855593</a>
+              <a class="contact-whatsapp" href="https://wa.me/254722343279" target="_blank" rel="noopener">
+                WhatsApp <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+
+            <div class="contact-block">
+              <p class="mono contact-block-label">Office</p>
+              <p>Block 10, ICD Business Park<br />Nairobi, Kenya · EAT (UTC+3)</p>
+              <a class="textlink" href="https://www.google.com/maps/search/?api=1&amp;query=ICD+Business+Park+Nairobi" target="_blank" rel="noopener">
+                Open in Maps <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+
+            <div class="contact-map">
+              <iframe
+                title="Map to the Advert Eyez office at ICD Business Park, Nairobi"
+                src="https://maps.google.com/maps?q=ICD%20Business%20Park%2C%20Nairobi&amp;z=15&amp;output=embed"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+              ></iframe>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="project-footer">
+      <div class="frame project-footer-inner">
+        <a class="logotype logotype--footer" href="index.html" aria-label="Advert Eyez — home"><img src="assets/ae-logo.webp" alt="" width="512" height="432" decoding="async" /></a>
+        <span class="mono">© <span id="year"></span> Advert Eyez</span>
+        <a class="mono" href="index.html#services">All services ↗</a>
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>

@@ -1319,3 +1319,55 @@ if (serviceGallery) {
     if (event.key === 'Escape' && detailOpen) closeDetail();
   });
 }
+
+// Contact page: compose a structured campaign brief into an email.
+const campaignForm = document.querySelector('[data-campaign-form]');
+
+if (campaignForm) {
+  const formStatus = campaignForm.querySelector('[data-form-status]');
+
+  campaignForm.addEventListener('submit', event => {
+    event.preventDefault();
+
+    const data = new FormData(campaignForm);
+    const value = key => String(data.get(key) || '').trim();
+    const lines = [
+      `Name: ${value('name')}`,
+      `Company: ${value('company') || '—'}`,
+      `Email: ${value('email')}`,
+      `Phone: ${value('phone') || '—'}`,
+      `Service: ${value('service')}`,
+      `Budget: ${value('budget')}`,
+      '',
+      'Brief:',
+      value('message'),
+    ];
+    const subject = `Campaign brief — ${value('service')} — ${value('name')}`;
+    const href = `mailto:info@adverteyez.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
+
+    if (formStatus) {
+      formStatus.textContent = 'Opening your email app. If nothing happens, write to info@adverteyez.com.';
+    }
+
+    window.location.href = href;
+  });
+}
+
+// Tap-to-copy email with a graceful fallback.
+document.querySelectorAll('[data-copy-email]').forEach(button => {
+  button.addEventListener('click', async () => {
+    const email = button.dataset.copyEmail;
+    const original = button.textContent;
+
+    try {
+      await navigator.clipboard.writeText(email);
+      button.textContent = 'Copied';
+    } catch (error) {
+      button.textContent = email;
+    }
+
+    window.setTimeout(() => {
+      button.textContent = original;
+    }, 1600);
+  });
+});
