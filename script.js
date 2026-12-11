@@ -1085,36 +1085,79 @@ if (serviceGallery) {
   });
 }
 
-// Contact page: compose a structured campaign brief into an email.
+// Contact page: deliver the campaign brief to the team.
 const campaignForm = document.querySelector('[data-campaign-form]');
 
 if (campaignForm) {
   const formStatus = campaignForm.querySelector('[data-form-status]');
+  const submitButton = campaignForm.querySelector('.contact-submit');
+  const submitLabel = submitButton ? submitButton.innerHTML : '';
+  const endpoint = campaignForm.dataset.endpoint;
+  let sending = false;
 
-  campaignForm.addEventListener('submit', event => {
+  const setStatus = (message, state) => {
+    if (!formStatus) return;
+    formStatus.textContent = message;
+    formStatus.classList.toggle('is-success', state === 'success');
+    formStatus.classList.toggle('is-error', state === 'error');
+  };
+
+  const resetButton = () => {
+    if (!submitButton) return;
+    submitButton.innerHTML = submitLabel;
+    submitButton.disabled = false;
+  };
+
+  campaignForm.addEventListener('submit', async event => {
     event.preventDefault();
+    if (sending || !endpoint) return;
 
-    const data = new FormData(campaignForm);
-    const value = key => String(data.get(key) || '').trim();
-    const lines = [
-      `Name: ${value('name')}`,
-      `Company: ${value('company') || '—'}`,
-      `Email: ${value('email')}`,
-      `Phone: ${value('phone') || '—'}`,
-      `Service: ${value('service')}`,
-      `Budget: ${value('budget')}`,
-      '',
-      'Brief:',
-      value('message'),
-    ];
-    const subject = `Campaign brief — ${value('service')} — ${value('name')}`;
-    const href = `mailto:info@adverteyez.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
-
-    if (formStatus) {
-      formStatus.textContent = 'Opening your email app. If nothing happens, write to info@adverteyez.com.';
+    sending = true;
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = 'Sending…';
     }
+    setStatus('Sending your brief…');
 
-    window.location.href = href;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 15000);
+
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(Object.fromEntries(new FormData(campaignForm))),
+        signal: controller.signal,
+      });
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok || String(result.success) !== 'true') {
+        throw new Error(result.message || 'Submission failed');
+      }
+
+      campaignForm.reset();
+      setStatus('Brief sent successfully. We’ll be in touch shortly.', 'success');
+
+      if (submitButton) {
+        submitButton.textContent = 'Sent ✓';
+        window.setTimeout(() => {
+          resetButton();
+          sending = false;
+        }, 2400);
+      } else {
+        sending = false;
+      }
+      return;
+    } catch (error) {
+      setStatus('We couldn’t send your brief. Please email info@adverteyez.com instead.', 'error');
+      resetButton();
+      sending = false;
+    } finally {
+      window.clearTimeout(timeout);
+    }
   });
 }
 

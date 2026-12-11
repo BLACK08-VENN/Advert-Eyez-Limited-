@@ -43,7 +43,6 @@
 
         <nav class="main-nav" id="mainnav" aria-label="Main navigation">
           <a href="index.html#studio">About</a>
-          <a href="index.html#services">Services</a>
           <a href="contact.html" aria-current="page">Contact</a>
         </nav>
 
@@ -69,8 +68,19 @@
 
       <section class="contact-page-body" aria-label="Contact details and brief">
         <div class="frame contact-layout">
-          <form class="contact-form" data-campaign-form>
+          <form
+            class="contact-form"
+            data-campaign-form
+            action="https://formsubmit.co/info@adverteyez.com"
+            method="POST"
+            data-endpoint="https://formsubmit.co/ajax/info@adverteyez.com"
+          >
             <h2 class="contact-form-title">Campaign brief</h2>
+
+            <input type="hidden" name="_subject" value="New campaign brief — Advert Eyez" />
+            <input type="hidden" name="_template" value="table" />
+            <input type="hidden" name="_captcha" value="false" />
+            <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display: none" />
 
             <div class="form-row">
               <div class="field">
@@ -139,7 +149,7 @@
               Send the brief <span aria-hidden="true">↗</span>
             </button>
             <p class="contact-form-note mono" data-form-status aria-live="polite">
-              This opens your email app with the brief ready to send.
+              Your brief goes straight to our team. We usually reply within one business day.
             </p>
           </form>
 
@@ -154,7 +164,7 @@
               <p class="mono contact-block-label">Talk</p>
               <a href="tel:+254722343279">+254 722 343279</a>
               <a href="tel:+254734855593">+254 734 855593</a>
-              <a class="contact-whatsapp" href="https://wa.me/254722343279" target="_blank" rel="noopener">
+              <a class="contact-whatsapp" href="https://wa.me/254722343279?text=Hi%20Advert%20Eyez%2C%20I%27d%20like%20to%20discuss%20a%20campaign." target="_blank" rel="noopener">
                 WhatsApp <span aria-hidden="true">↗</span>
               </a>
             </div>
@@ -181,6 +191,35 @@
     </main>
 
     <footer class="project-footer">
+      <div class="frame project-footer-social" aria-label="Social media">
+        <div class="project-footer-social-copy">
+          <span class="mono project-footer-social-label">Follow our work</span>
+          <p class="project-footer-social-note">Find us around the internet.</p>
+        </div>
+        <div class="social-orbit social-orbit--compact">
+          <span class="social-orbit-ring" aria-hidden="true"></span>
+          <a class="social-orb social-orb--instagram" href="https://www.instagram.com/advert_eyez/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" style="--a:-90deg">
+            <span class="social-orb-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 2C4.24 2 2 4.24 2 7v10c0 2.76 2.24 5 5 5h10c2.76 0 5-2.24 5-5V7c0-2.76-2.24-5-5-5H7zm0 2h10c1.66 0 3 1.34 3 3v10c0 1.66-1.34 3-3 3H7c-1.66 0-3-1.34-3-3V7c0-1.66 1.34-3 3-3zm11 1.5a1 1 0 100 2 1 1 0 000-2zM12 7a5 5 0 100 10 5 5 0 000-10zm0 2a3 3 0 110 6 3 3 0 010-6z"/></svg></span>
+            <span class="social-orb-label">Instagram</span>
+          </a>
+          <a class="social-orb social-orb--facebook" href="https://www.facebook.com/adverteyez/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" style="--a:-18deg">
+            <span class="social-orb-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 22v-8h3l1-4h-4V7a1 1 0 011-1h3V2h-3a5 5 0 00-5 5v3H6v4h3v8h4z"/></svg></span>
+            <span class="social-orb-label">Facebook</span>
+          </a>
+          <a class="social-orb social-orb--linkedin" href="https://ke.linkedin.com/company/advert-eyez-ltd" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" style="--a:54deg">
+            <span class="social-orb-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 8A1.75 1.75 0 116.5 4.5 1.75 1.75 0 016.5 8zM5 9.5h3V20H5V9.5zM10 9.5h2.88v1.43h.04c.4-.76 1.38-1.56 2.84-1.56 3.04 0 3.6 2 3.6 4.6V20h-3v-5.26c0-1.26-.02-2.88-1.76-2.88-1.76 0-2.03 1.38-2.03 2.8V20h-3V9.5z"/></svg></span>
+            <span class="social-orb-label">LinkedIn</span>
+          </a>
+          <a class="social-orb social-orb--x" href="https://x.com/adverteyez" target="_blank" rel="noopener noreferrer" aria-label="X" style="--a:126deg">
+            <span class="social-orb-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.9 2H21l-6.58 7.52L22 22h-6.05l-4.74-6.2L5.78 22H2.67l7.04-8.04L2 2h6.2l4.29 5.67L18.9 2zm-2.12 17.95h1.67L7.3 3.94H5.5l11.28 16.01z"/></svg></span>
+            <span class="social-orb-label">X</span>
+          </a>
+          <a class="social-orb social-orb--youtube" href="https://www.youtube.com/channel/UCSRIzoY48PcYakY2hflSqqw" target="_blank" rel="noopener noreferrer" aria-label="YouTube" style="--a:198deg">
+            <span class="social-orb-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M23 12.07a7.63 7.63 0 00-1.34-3.5 4.8 4.8 0 00-3.36-1.42C13.6 6.8 12 6.8 12 6.8s-1.6 0-6.3.35a4.8 4.8 0 00-3.36 1.42A7.63 7.63 0 001 12.07 53.2 53.2 0 001 16.9a7.63 7.63 0 001.34 3.5 5.67 5.67 0 003.7 1.44c2.68.26 5.96.34 5.96.34s1.6 0 6.3-.36a4.8 4.8 0 003.36-1.42 7.63 7.63 0 001.34-3.5 53.2 53.2 0 000-4.83zM9.75 15.57V8.57l6.2 3.5-6.2 3.5z"/></svg></span>
+            <span class="social-orb-label">YouTube</span>
+          </a>
+        </div>
+      </div>
       <div class="frame project-footer-inner">
         <a class="logotype logotype--footer" href="index.html" aria-label="Advert Eyez — home"><img src="assets/ae-logo.webp" alt="" width="512" height="432" decoding="async" /></a>
         <span class="mono">© <span id="year"></span> Advert Eyez</span>
