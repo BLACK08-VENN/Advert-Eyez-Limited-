@@ -1316,12 +1316,12 @@ if (servicesSlider) {
 
   const config = {
     SIM_RESOLUTION: 128,
-    DYE_RESOLUTION: 1024,
-    CAPTURE_RESOLUTION: 512,
+    DYE_RESOLUTION: 512,
+    CAPTURE_RESOLUTION: 256,
     DENSITY_DISSIPATION: 3.5,
     VELOCITY_DISSIPATION: 2,
     PRESSURE: 0.1,
-    PRESSURE_ITERATIONS: 20,
+    PRESSURE_ITERATIONS: 10,
     CURL: 3,
     SPLAT_RADIUS: 0.2,
     SPLAT_FORCE: 6000,
@@ -1354,6 +1354,7 @@ if (servicesSlider) {
   let divergenceProgram, curlProgram, vorticityProgram, pressureProgram;
   let gradienSubtractProgram, displayMaterial;
   let running = false;
+  let lastInteraction = Date.now();
 
   const ensureCanvas = () => {
     canvas = document.getElementById('fluid');
@@ -1945,7 +1946,7 @@ if (servicesSlider) {
   };
 
   const scaleByPixelRatio = (input) => {
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
     return Math.floor(input * pixelRatio);
   };
 
@@ -2295,6 +2296,8 @@ if (servicesSlider) {
       const posY = scaleByPixelRatio(e.clientY);
       updatePointerDownData(pointer, -1, posX, posY);
       clickSplat(pointer);
+      lastInteraction = Date.now();
+      start();
     });
 
     window.addEventListener('mousemove', (e) => {
@@ -2302,6 +2305,8 @@ if (servicesSlider) {
       const posX = scaleByPixelRatio(e.clientX);
       const posY = scaleByPixelRatio(e.clientY);
       updatePointerMoveData(pointer, posX, posY, pointer.color);
+      lastInteraction = Date.now();
+      start();
     });
 
     window.addEventListener('touchstart', (e) => {
@@ -2312,6 +2317,8 @@ if (servicesSlider) {
         const posY = scaleByPixelRatio(touches[i].clientY);
         updatePointerDownData(pointer, touches[i].identifier, posX, posY);
       }
+      lastInteraction = Date.now();
+      start();
     }, false);
 
     window.addEventListener('touchmove', (e) => {
@@ -2322,6 +2329,8 @@ if (servicesSlider) {
         const posY = scaleByPixelRatio(touches[i].clientY);
         updatePointerMoveData(pointer, posX, posY, pointer.color);
       }
+      lastInteraction = Date.now();
+      start();
     }, false);
 
     window.addEventListener('touchend', () => {
@@ -2355,12 +2364,18 @@ if (servicesSlider) {
     applyInputs();
     step(dt);
     render(null);
+    // The smoke fully dissipates in ~2s, so stop rendering while idle.
+    if (Date.now() - lastInteraction > 2000) {
+      running = false;
+      return;
+    }
     requestAnimationFrame(updateFrame);
   };
 
   const start = () => {
-    if (running) return;
+    if (running || fluidMotion.matches) return;
     running = true;
+    lastInteraction = Date.now();
     lastUpdateTime = Date.now();
     requestAnimationFrame(updateFrame);
   };
