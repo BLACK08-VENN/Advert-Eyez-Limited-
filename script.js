@@ -1190,7 +1190,7 @@ if (servicesSlider) {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   const timeRunning = 1000;
-  const timeAutoNext = 7000;
+  const timeAutoNext = 3500;
   let runTimeOut;
   let runNextAuto;
 
@@ -1199,7 +1199,7 @@ if (servicesSlider) {
     runningTime.style.animation = 'none';
     // trigger reflow
     void runningTime.offsetHeight;
-    runningTime.style.animation = 'servicesSliderRunningTime 7s linear 1 forwards';
+    runningTime.style.animation = 'servicesSliderRunningTime 3.5s linear 1 forwards';
   };
 
   const showSlider = (type) => {
