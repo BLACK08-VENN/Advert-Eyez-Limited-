@@ -2013,31 +2013,14 @@ if (servicesSlider) {
     displayMaterial.setKeywords(displayKeywords);
   };
 
-  const HSVtoRGB = (h, s, v) => {
-    let r = 0, g = 0, b = 0;
-    const i = Math.floor(h * 6);
-    const f = h * 6 - i;
-    const p = v * (1 - s);
-    const q = v * (1 - f * s);
-    const t = v * (1 - (1 - f) * s);
-    switch (i % 6) {
-      case 0: r = v; g = t; b = p; break;
-      case 1: r = q; g = v; b = p; break;
-      case 2: r = p; g = v; b = t; break;
-      case 3: r = p; g = q; b = v; break;
-      case 4: r = t; g = p; b = v; break;
-      case 5: r = v; g = p; b = q; break;
-    }
-    return { r, g, b };
-  };
+  // Light lavender smoke (#c8a2ff), kept low-intensity for subtle trails.
+  const SMOKE_COLOR = { r: 0.784, g: 0.635, b: 1 };
 
-  const generateColor = () => {
-    const c = HSVtoRGB(Math.random(), 1, 1);
-    c.r *= 0.15;
-    c.g *= 0.15;
-    c.b *= 0.15;
-    return c;
-  };
+  const generateColor = () => ({
+    r: SMOKE_COLOR.r * 0.15,
+    g: SMOKE_COLOR.g * 0.15,
+    b: SMOKE_COLOR.b * 0.15,
+  });
 
   const wrap = (value, min, max) => {
     const range = max - min;
