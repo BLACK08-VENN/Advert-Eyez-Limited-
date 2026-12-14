@@ -1249,3 +1249,58 @@ if (servicesSlider) {
     runNextAuto = setTimeout(() => nextBtn.click(), timeAutoNext);
   }
 }
+
+// Hero typing effect (TypingText-style: delay + duration reveal).
+(() => {
+  const el = document.querySelector('[data-typing-text]');
+  if (!el) return;
+  const lines = Array.from(el.querySelectorAll('[data-typing-line]'));
+  if (lines.length === 0) return;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  const fullLines = lines.map((line) => line.textContent || '');
+  const delay = Number(el.dataset.typingDelay || 500);
+  const duration = Number(el.dataset.typingDuration || 2000);
+  const totalChars = fullLines.reduce((sum, s) => sum + s.length, 0) || 1;
+  const stepMs = Math.max(18, duration / totalChars);
+
+  const caret = document.createElement('span');
+  caret.className = 'typing-caret';
+  caret.setAttribute('aria-hidden', 'true');
+
+  if (reduceMotion.matches) {
+    lines.forEach((line, i) => { line.textContent = fullLines[i]; });
+    el.classList.add('is-typed');
+    return;
+  }
+
+  lines.forEach((line) => { line.textContent = ''; });
+  lines[0].appendChild(caret);
+
+  let lineIndex = 0;
+  let charIndex = 0;
+
+  const tick = () => {
+    const current = fullLines[lineIndex];
+    charIndex += 1;
+    lines[lineIndex].textContent = current.slice(0, charIndex);
+    lines[lineIndex].appendChild(caret);
+
+    if (charIndex < current.length) {
+      window.setTimeout(tick, stepMs);
+      return;
+    }
+
+    lineIndex += 1;
+    charIndex = 0;
+    if (lineIndex < fullLines.length) {
+      lines[lineIndex].appendChild(caret);
+      window.setTimeout(tick, Math.max(stepMs, 120));
+      return;
+    }
+
+    el.classList.add('is-typed');
+  };
+
+  window.setTimeout(tick, delay);
+})();
