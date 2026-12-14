@@ -2944,7 +2944,7 @@ html.is-split-open {
   max-width: 28ch;
   font-size: 13px;
   line-height: 1.5;
-  color: rgba(246, 242, 238, 0.62);
+  color: rgba(246, 242, 238, 0.82);
 }
 
 .social-orbit {
@@ -3136,7 +3136,7 @@ html.is-split-open {
   max-width: 32ch;
   font-size: var(--t-small);
   line-height: 1.5;
-  color: var(--dark-muted);
+  color: rgba(246, 242, 238, 0.82);
 }
 
 .footer-col a.logotype--footer {
@@ -3158,14 +3158,15 @@ html.is-split-open {
 .footer-mail {
   margin-top: auto;
   padding-bottom: 3px;
-  border-bottom: 1px solid rgba(246, 242, 238, 0.3);
-  font-size: 14px;
-  color: rgba(246, 242, 238, 0.75);
+  border-bottom: 1px solid rgba(246, 242, 238, 0.45);
+  font-size: 15px;
+  font-weight: 600;
+  color: rgba(246, 242, 238, 0.95);
   transition: color 0.25s ease, border-color 0.25s ease;
 }
 
 .footer-col a.footer-mail {
-  color: rgba(246, 242, 238, 0.75);
+  color: rgba(246, 242, 238, 0.95);
 }
 
 .footer-col a.footer-mail:hover {
@@ -3179,19 +3180,28 @@ html.is-split-open {
 
 .footer-title {
   margin-bottom: 8px;
-  font-size: 10px;
-  color: rgba(246, 242, 238, 0.55);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: rgba(246, 242, 238, 0.82);
 }
 
 .footer-col a,
 .footer-col > span:not(.footer-title) {
-  font-size: 14px;
-  line-height: 1.5;
-  color: rgba(246, 242, 238, 0.62);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: rgba(246, 242, 238, 0.9);
   transition: color 0.25s ease;
 }
 
 .footer-col a:hover {
+  color: var(--white);
+}
+
+.footer-col a[href^="tel:"] {
+  font-size: 16px;
+  font-weight: 700;
   color: var(--white);
 }
 
@@ -3226,9 +3236,9 @@ html.is-split-open {
   margin-top: clamp(30px, 4vw, 48px);
   padding-top: 16px;
   border-top: 1px solid rgba(246, 242, 238, 0.18);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.06em;
-  color: rgba(246, 242, 238, 0.55);
+  color: rgba(246, 242, 238, 0.75);
 }
 
 .footer-base span:nth-child(2) {
