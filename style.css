@@ -29,9 +29,9 @@
   --muted: rgba(255, 246, 236, 0.66);
   --line: rgba(255, 246, 236, 0.2);
   --line-strong: rgba(255, 246, 236, 0.36);
-  --accent: #ffb27a;
-  --accent-deep: #e8914d;
-  --accent-bright: #ffd2a6;
+  --accent: #f09020; /* Advert Eyez logo orange */
+  --accent-deep: #cf7611;
+  --accent-bright: #f09020;
   --plum: #3a1d0c;
   --lav: #f0c9a6;
 
@@ -945,9 +945,9 @@ body.menu-open .nav-toggle span:last-child {
 }
 
 .services-slider-link:hover {
-  background: #ffb27a;
+  background: #f09020;
   color: #1b120b;
-  border-color: #ffb27a;
+  border-color: #f09020;
 }
 
 @keyframes servicesSliderAnimate {
@@ -979,7 +979,7 @@ body.menu-open .nav-toggle span:last-child {
   width: 50px;
   height: 50px;
   border-radius: 50%;
-  background-color: rgba(255, 178, 122, 0.9);
+  background-color: rgba(240, 144, 32, 0.9);
   color: #1b120b;
   border: none;
   outline: none;
@@ -1001,7 +1001,7 @@ body.menu-open .nav-toggle span:last-child {
   z-index: 30;
   width: 0%;
   height: 4px;
-  background-color: #ffb27a;
+  background-color: #f09020;
   left: 0;
   top: 0;
 }
@@ -1497,18 +1497,18 @@ html.is-split-open {
 
 .work-slide-title {
   padding: 10px 16px;
-  border: 1px solid rgba(255, 210, 166, 0.42);
+  border: 1px solid rgba(240, 144, 32, 0.42);
   border-radius: 10px;
   background: linear-gradient(
     135deg,
-    rgba(255, 178, 122, 0.34),
-    rgba(232, 145, 77, 0.2)
+    rgba(240, 144, 32, 0.34),
+    rgba(207, 118, 17, 0.2)
   );
   -webkit-backdrop-filter: blur(16px) saturate(150%);
   backdrop-filter: blur(16px) saturate(150%);
   box-shadow:
     0 10px 40px rgba(12, 10, 16, 0.28),
-    inset 0 1px 0 rgba(255, 210, 166, 0.38);
+    inset 0 1px 0 rgba(240, 144, 32, 0.38);
   font-family: "Boska", "Plein", "Inter", serif;
   font-size: clamp(26px, 2.5vw, 40px);
   font-weight: 500;
@@ -2029,7 +2029,7 @@ html.is-split-open {
   --service-ink: #fff7fa;
   --service-muted: var(--muted);
   --service-line: var(--line);
-  --service-accent: #ffab7c;
+  --service-accent: #f09020;
   overflow: hidden;
   color: var(--fg);
   background: transparent;
