@@ -1179,3 +1179,73 @@ document.querySelectorAll('[data-copy-email]').forEach(button => {
     }, 1600);
   });
 });
+
+// Services slider (adapted from Mohammed-Faysal/image-slider-html-css-javascript)
+const servicesSlider = document.querySelector('[data-services-slider]');
+if (servicesSlider) {
+  const nextBtn = servicesSlider.querySelector('.services-slider-next');
+  const prevBtn = servicesSlider.querySelector('.services-slider-prev');
+  const list = servicesSlider.querySelector('.services-slider-list');
+  const runningTime = servicesSlider.querySelector('.services-slider-time');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  const timeRunning = 1000;
+  const timeAutoNext = 7000;
+  let runTimeOut;
+  let runNextAuto;
+
+  const resetTimeAnimation = () => {
+    if (!runningTime || reduceMotion.matches) return;
+    runningTime.style.animation = 'none';
+    // trigger reflow
+    void runningTime.offsetHeight;
+    runningTime.style.animation = 'servicesSliderRunningTime 7s linear 1 forwards';
+  };
+
+  const showSlider = (type) => {
+    const items = list.querySelectorAll('.services-slider-item');
+    if (!items.length) return;
+
+    if (type === 'next') {
+      list.appendChild(items[0]);
+      servicesSlider.classList.add('next');
+    } else {
+      list.prepend(items[items.length - 1]);
+      servicesSlider.classList.add('prev');
+    }
+
+    clearTimeout(runTimeOut);
+    runTimeOut = setTimeout(() => {
+      servicesSlider.classList.remove('next');
+      servicesSlider.classList.remove('prev');
+    }, timeRunning);
+
+    clearTimeout(runNextAuto);
+    if (!reduceMotion.matches) {
+      runNextAuto = setTimeout(() => nextBtn.click(), timeAutoNext);
+    }
+
+    resetTimeAnimation();
+  };
+
+  nextBtn.addEventListener('click', () => showSlider('next'));
+  prevBtn.addEventListener('click', () => showSlider('prev'));
+
+  // Pause on hover/focus for usability
+  const stopAuto = () => { clearTimeout(runNextAuto); };
+  const startAuto = () => {
+    clearTimeout(runNextAuto);
+    if (!reduceMotion.matches) runNextAuto = setTimeout(() => nextBtn.click(), timeAutoNext);
+  };
+  servicesSlider.addEventListener('mouseenter', stopAuto);
+  servicesSlider.addEventListener('mouseleave', startAuto);
+  servicesSlider.addEventListener('focusin', stopAuto);
+  servicesSlider.addEventListener('focusout', startAuto);
+
+  if (reduceMotion.matches) {
+    if (runningTime) runningTime.style.display = 'none';
+  } else {
+    resetTimeAnimation();
+    runNextAuto = setTimeout(() => nextBtn.click(), timeAutoNext);
+  }
+}
